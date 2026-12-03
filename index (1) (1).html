@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+    <body class="bg-gray-950 text-gray-100">
+        <div class="flex flex-col items-center">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 *:w-64 mt-12 xl:mt-0">
+                <div class="border border-gray-500 p-2">
+                    <div class="relative">
+                        <label for="docName">Name:</label>
+                        <input onchange="setName(this.value)" class="w-32 pl-2 rounded-xl border border-gray-500" id="docName" type="text">
+                        <button class="border-red-600 transition duration-300 hover:bg-red-600/50 cursor-pointer rounded border" onclick="clearInput()">clear</button>
+                        <ul id="doctorNames" class="hidden absolute left-0 top-full z-10 mt-1 w-64 border border-gray-500 bg-gray-900">
+                        </ul>
+                    </div>
+                </div>
+                <div class="border border-gray-500 p-2">
+                    <label for="docSpeciality">Speciality:</label>
+                    <select onchange="setSpeciality(this.value)" class="w-32 pl-2 rounded-xl border border-gray-500" id="docSpeciality">
+                        <option class="text-black" value="">-</option>
+                    </select>
+                </div>
+                <div class="border border-gray-500 p-2">
+                    <label for="docNationality">Nationality:</label>
+                    <select onchange="setNationality(this.value)" class="w-32 pl-2 rounded-xl border border-gray-500" id="docNationality">
+                        <option class="text-black" value="">-</option>
+                    </select>                
+                </div>
+                <div class="border border-gray-500 p-2">
+                    <label for="docRoom">Room:</label>
+                    <select onchange="setRoom(this.value)" class="w-32 pl-2 rounded-xl border border-gray-500" id="docRoom">
+                        <option class="text-black" value="">-</option>
+                    </select>
+                </div>
+                <div class="border border-gray-500 p-2">
+                    <label for="docShift">Today's shift:</label>
+                    <select onchange="setShift(this.value)" class="w-28 pl-2 rounded-xl border border-gray-500" id="docShift">
+                        <option class="text-black" value="">-</option>
+                        <option class="text-black" value="morning">Morning</option>
+                        <option class="text-black" value="afternoon">Afternoon</option>
+                        <option class="text-black" value="evening">Evening</option>
+                        <option class="text-black" value="night">Night</option>
+                        <option class="text-black" value="split">Split</option>
+                    </select>
+                </div>
+                <div class="border border-gray-500 p-2 flex gap-1 items-center">
+                    <label><input onclick="setTitle(this.value)" type="radio" name="title" value="Consultant" class="peer sr-only"><span class="inline-block transition duration-300 active:bg-blue-600 hover:bg-blue-600/50 cursor-pointer rounded-lg border border-gray-300 px-2 py-1 peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">Consultant</span></label>
+                    <label><input onclick="setTitle(this.value)" type="radio" name="title" value="Specialist" class="peer sr-only"><span class="inline-block transition duration-300 active:bg-blue-600 hover:bg-blue-600/50 cursor-pointer rounded-lg border border-gray-300 px-2 py-1 peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">Specialist</span></label>
+                    <button class="border-red-600 hover:bg-red-600/50 cursor-pointer transition ml-auto px-2 rounded border" onclick="setTitle('')">clear</button>
+                </div>
+                <div class="border border-gray-500 p-2 flex items-center">
+                    <span id="resultCount"></span>
+                    <button class="ml-auto px-2 rounded border border-blue-500 hover:bg-blue-600/50 cursor-pointer transition" onclick="openStatusModal()">Shift status</button>
+                </div>
+            </div>
+            <div id="doctorCards" class="grid grid-cols-1 mt-4 p-2 w-full max-w-xl">
+            </div>
+            <div class="fixed block p-2 max-xl:hidden left-0 h-screen w-84 bg-gray-900">
+                <div class="flex mb-1">
+                    <h1 class="text-lg font-bold">Nationalities:</h1>
+                    <button class="border-red-600 hover:bg-red-600/50 cursor-pointer transition ml-auto mr-0 px-2 rounded border" onclick="clearNationality()">clear</button>
+                </div>
+                <hr>
+                <div class="grid grid-cols-3 gap-1 mt-2">
+                    <label>
+                        <input onclick="setNationality(this.value)" type="radio" name="nationality" value="Egyptian" class="peer sr-only">
+                        <span class="inline-block transition duration-300 active:bg-blue-600 hover:bg-blue-600/50 cursor-pointer rounded-lg border border-gray-300 px-2 w-26 py-2
+                                    peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">
+                        Egyptian
+                        </span>
+                    </label>
+
+                    <label>
+                        <input onclick="setNationality(this.value)" type="radio" name="nationality" value="Pakistani" class="peer sr-only">
+                        <span class="inline-block transition duration-300 active:bg-blue-600 hover:bg-blue-600/50 cursor-pointer rounded-lg border border-gray-300 px-2 w-26 py-2
+                                    peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">
+                        Pakistani
+                        </span>
+                    </label>
+
+                    <label>
+                        <input onclick="setNationality(this.value)" type="radio" name="nationality" value="Saudi" class="peer sr-only">
+                        <span class="inline-block transition duration-300 active:bg-blue-600 hover:bg-blue-600/50 cursor-pointer rounded-lg border border-gray-300 px-2 w-26 py-2
+                                    peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">
+                        Saudi
+                        </span>
+                    </label>
+
+                    <label>
+                        <input onclick="setNationality(this.value)" type="radio" name="nationality" value="Bangladeshi" class="peer sr-only">
+                        <span class="inline-block transition duration-300 active:bg-blue-600 hover:bg-blue-600/50 cursor-pointer rounded-lg border border-gray-300 px-2 w-26 py-2
+                                    peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">
+                        Bangladeshi
+                        </span>
+                    </label>
+
+                    <label>
+                        <input onclick="setNationality(this.value)" type="radio" name="nationality" value="Indian" class="peer sr-only">
+                        <span class="inline-block transition duration-300 active:bg-blue-600 hover:bg-blue-600/50 cursor-pointer rounded-lg border border-gray-300 px-2 w-26 py-2
+                                    peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">
+                        Indian
+                        </span>
+                    </label>
+
+                    <label>
+                        <input onclick="setNationality(this.value)" type="radio" name="nationality" value="Sudanese" class="peer sr-only">
+                        <span class="inline-block transition duration-300 active:bg-blue-600 hover:bg-blue-600/50 cursor-pointer rounded-lg border border-gray-300 px-2 w-26 py-2
+                                    peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">
+                        Sudanese
+                        </span>
+                    </label>
+                </div>
+
+                <div class="block mt-4">
+                    <div class="flex mb-1">
+                        <h1 class="text-lg font-bold">Room:</h1>
+                        <button class="border-red-600 hover:bg-red-600/50 cursor-pointer transition ml-auto mr-0 px-2 rounded border" onclick="setRoom('')">clear</button>
+                    </div>
+                    <hr>
+                    <input id="roomNumber" oninput="setRoom(this.value)" type="number" min="100" placeholder="e.g. 163" class="w-full mt-2 pl-2 py-1 rounded-xl border border-gray-500">
+                </div>
+
+                <div class="block mt-4">
+                    <div class="flex mb-1">
+                        <h1 class="text-lg font-bold">Today's shift:</h1>
+                        <button class="border-red-600 hover:bg-red-600/50 cursor-pointer transition ml-auto mr-0 px-2 rounded border" onclick="setShift('')">clear</button>
+                    </div>
+                    <hr>
+                    <div class="grid grid-cols-3 gap-1 mt-2">
+                        <label>
+                            <input onclick="setShift(this.value)" type="radio" name="shift" value="morning" class="peer sr-only">
+                            <span class="block transition duration-300 active:bg-blue-600 hover:bg-blue-600/50 cursor-pointer rounded-lg border border-gray-300 px-2 py-2
+                                        peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">Morning</span>
+                        </label>
+                        <label>
+                            <input onclick="setShift(this.value)" type="radio" name="shift" value="afternoon" class="peer sr-only">
+                            <span class="block transition duration-300 active:bg-blue-600 hover:bg-blue-600/50 cursor-pointer rounded-lg border border-gray-300 px-2 py-2
+                                        peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">Afternoon</span>
+                        </label>
+                        <label>
+                            <input onclick="setShift(this.value)" type="radio" name="shift" value="evening" class="peer sr-only">
+                            <span class="block transition duration-300 active:bg-blue-600 hover:bg-blue-600/50 cursor-pointer rounded-lg border border-gray-300 px-2 py-2
+                                        peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">Evening</span>
+                        </label>
+                        <label>
+                            <input onclick="setShift(this.value)" type="radio" name="shift" value="night" class="peer sr-only">
+                            <span class="block transition duration-300 active:bg-blue-600 hover:bg-blue-600/50 cursor-pointer rounded-lg border border-gray-300 px-2 py-2
+                                        peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">Night</span>
+                        </label>
+                        <label>
+                            <input onclick="setShift(this.value)" type="radio" name="shift" value="split" class="peer sr-only">
+                            <span class="block transition duration-300 active:bg-blue-600 hover:bg-blue-600/50 cursor-pointer rounded-lg border border-gray-300 px-2 py-2
+                                        peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">Split</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="fixed block p-2 pt-14 max-xl:hidden top-0 right-0 h-screen w-84 bg-gray-900 overflow-y-auto">
+                <div class="flex mb-1">
+                    <h1 class="text-lg font-bold">Specialities:</h1>
+                    <button class="border-red-600 hover:bg-red-600/50 cursor-pointer transition ml-auto mr-0 px-2 rounded border" onclick="clearSpeciality()">clear</button>
+                </div>
+                <hr>
+                <div id="specialityRadios" class="grid grid-cols-3 gap-1 mt-2">
+                </div>
+            </div>
+        </div>
+        <button onclick="openAskModal()" class="fixed top-2 right-24 z-40 px-3 py-1 rounded-lg border border-gray-300 bg-gray-800 hover:bg-blue-600/50 cursor-pointer transition font-bold">Ask me</button>
+        <button onclick="toggleLang()" class="fixed top-2 right-2 z-40 px-3 py-1 rounded-lg border border-gray-300 bg-gray-800 hover:bg-blue-600/50 cursor-pointer transition font-bold">AR-EN</button>
+        <div id="loadData" class="hidden fixed inset-0 z-50 bg-black/60 items-center justify-center p-4">
+            <div class="bg-gray-900 border border-gray-500 rounded-xl w-full max-w-md p-4">
+                <h2 class="text-lg font-bold mb-2">Load staff data</h2>
+                <p class="text-sm text-gray-300 mb-3">Couldn't read doctors.json automatically. Choose the file to load it.</p>
+                <input id="loadFile" type="file" accept=".json,application/json" class="w-full text-sm">
+            </div>
+        </div>
+        <div id="askModal" onclick="if (event.target === this) closeAskModal()" class="hidden fixed inset-0 z-50 bg-black/60 items-center justify-center p-4">
+            <div class="bg-gray-900 border border-gray-500 rounded-xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-4">
+                <div class="flex mb-2 gap-1">
+                    <h2 class="text-lg font-bold">Ask me</h2>
+                    <button class="ml-auto px-2 rounded border border-green-500 hover:bg-green-600/50 cursor-pointer transition" onclick="showAnswer(); document.querySelector('#askAnswer').focus()">display information</button>
+                    <button class="px-2 rounded border border-blue-500 hover:bg-blue-600/50 cursor-pointer transition" onclick="newQuestion()">next question</button>
+                    <button class="px-2 rounded border border-red-600 hover:bg-red-600/50 cursor-pointer transition" onclick="closeAskModal()">close</button>
+                </div>
+                <div id="askQuestion" class="text-lg mb-2"></div>
+                <input id="askAnswer" type="text" placeholder="Type your answer and press Enter" class="w-full pl-2 py-1 rounded-xl border border-gray-500">
+                <div id="askResult" class="mt-3"></div>
+            </div>
+        </div>
+        <div id="statusModal" onclick="if (event.target === this) closeStatusModal()" class="hidden fixed inset-0 z-50 bg-black/60 items-center justify-center p-4">
+            <div class="bg-gray-900 border border-gray-500 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-4">
+                <div class="flex mb-2">
+                    <h2 class="text-lg font-bold">Shift status <span id="statusTime" class="text-sm font-normal text-gray-400"></span></h2>
+                    <button class="ml-auto px-2 rounded border border-red-600 hover:bg-red-600/50 cursor-pointer transition" onclick="closeStatusModal()">close</button>
+                </div>
+                <div id="statusRows" class="grid grid-cols-1 gap-3"></div>
+            </div>
+        </div>
+<script>
+    // Staff data lives in doctors.json (same folder as this page)
+    let doctors = []
+    let filter = {
+        'doctor_name_en': '',
+        'doctor_nationality_en': '',
+        'doctor_speciality_en': '',
+        'room_id': '',
+        'doctor_title_en': '',
+        'shift': ''
+    }
+    let filteredDoctors = []
+    const disableNamePopup = () => {
+        const temp = document.querySelector('#doctorNames')
+        temp.innerHTML = ''
+        temp.classList.add('hidden')
+    }
+    // Clears every input and resets the whole filter
+    const clearInput = () => {
+        document.querySelector('#docName').value = ''
+        disableNamePopup()
+        Object.keys(filter).forEach(key => filter[key] = '')
+        syncChoice('#docSpeciality', 'speciality', '')
+        syncChoice('#docNationality', 'nationality', '')
+        syncChoice('#docRoom', 'room', '')
+        syncChoice('#docShift', 'shift', '')
+        document.querySelector('#roomNumber').value = ''
+        document.querySelectorAll('input[name="title"]').forEach(r => r.checked = false)
+        processFilter()
+    }
+    // ---- Duty timings (from the department rosters) ----
+    const split = ['09:00', '13:00', '17:00', '21:00']
+    const t = (...times) => {
+        const segs = []
+        for (let i = 0; i < times.length; i += 2) segs.push([times[i], times[i + 1]])
+        return segs
+    }
+    const BASE = {
+        'M': { name: 'Morning', segs: t('08:00', '16:00') },
+        'E': { name: 'Evening', segs: t('16:00', '00:00') },
+        'E2': { name: 'Evening', segs: t('17:00', '21:00') },
+        'S': { name: 'Split', segs: t(...split) },
+        'SD': { name: 'Split', segs: t(...split) },
+        'M6': { name: 'Morning', segs: t('09:00', '14:00') },
+        'N': { name: 'Night', segs: t('00:00', '08:00') },
+        'OC': { name: 'On call' },
+        'O/C': { name: 'On call' },
+        'OFF': { name: 'Off', off: true },
+        'O': { name: 'Off', off: true },
+        'OF': { name: 'Off', off: true },
+        '*': { name: 'Off', off: true },
+        'V': { name: 'Vacation', off: true },
+        'C/O': { name: 'Compensatory off', off: true },
+        'CME': { name: 'CME' },
+        'L': { name: 'Leave', off: true }
+    }
+    const DEPARTMENTS = {
+        dental: {
+            specialities: ['Dentistry', 'Orthodontics'],
+            duties: {
+                'M*': { name: 'Morning', segs: t('10:00', '18:00') },
+                'E*': { name: 'Evening', segs: t('14:00', '22:00') },
+                'CO': { name: 'Clinic', segs: t('09:00', '17:00') }
+            }
+        },
+        ortho: {
+            specialities: ['Orthopedics', 'Orthopedic Surgery'],
+            duties: {
+                'M1': { name: 'Morning', segs: t('08:30', '16:30') },
+                'E1': { name: 'Evening', segs: t('12:00', '20:00') }
+            }
+        },
+        ob: {
+            specialities: ['Obstetrics & Gynecology'],
+            duties: {
+                'N': { name: 'Night', segs: t('00:00', '08:00') },
+                'LD': { name: 'Long day', segs: t('12:00', '00:00') },
+                'LN': { name: 'Long night', segs: t('00:00', '12:00') },
+                'AN': { name: 'Afternoon', segs: t('13:30', '21:30') },
+                'S1': { name: 'Split', segs: t('08:00', '12:00', '17:00', '21:00') },
+                'S2': { name: 'Split', segs: t('09:30', '13:30', '17:30', '21:30') }
+            }
+        },
+        er: {
+            specialities: ['Emergency Medicine'],
+            duties: {
+                'M': { name: 'Morning', segs: t('07:00', '15:00') },
+                'E': { name: 'Evening', segs: t('15:00', '23:00') },
+                'N': { name: 'Night', segs: t('23:00', '07:00') },
+                'LD': { name: 'Long day', segs: t('07:00', '19:00') },
+                'LN': { name: 'Long night', segs: t('19:00', '07:00') },
+                'LA': { name: 'Long afternoon', segs: t('11:00', '23:00') },
+                'M1': { name: 'Mid', segs: t('11:00', '19:00') },
+                'E1': { name: 'Evening', segs: t('20:00', '04:00') },
+                'CO': { name: 'Compensatory off', off: true }
+            }
+        },
+        radiology: {
+            specialities: ['Radiology', 'Radiology (Ultrasound)', 'Diagnostic Radiology'],
+            duties: {
+                'M3': { name: 'Morning', segs: t('07:00', '15:00') },
+                'M5': { name: 'Morning', segs: t('08:00', '16:00') },
+                'M6': { name: 'Morning', segs: t('09:00', '17:00') },
+                'M7': { name: 'Morning', segs: t('10:00', '18:00') },
+                'E5': { name: 'Evening', segs: t('15:00', '23:00') },
+                'E1': { name: 'Evening', segs: t('12:00', '20:00') },
+                'E4': { name: 'Evening', segs: t('14:00', '22:00') },
+                'E7': { name: 'Evening', segs: t('16:00', '00:00') },
+                'SD16': { name: 'Split', segs: t('09:00', '13:00', '18:00', '22:00') }
+            }
+        },
+        anesthesia: {
+            specialities: ['Anesthesia'],
+            duties: {
+                'M1': { name: 'Morning', segs: t('08:30', '16:30') },
+                'NM': { name: 'Long night', segs: t('00:00', '16:00') }
+            }
+        },
+        units: {
+            specialities: ['C2/C3 Unit', 'Step-down Unit'],
+            duties: {
+                'AN': { name: 'Afternoon', segs: t('12:00', '20:00') },
+                'CO': { name: 'Compensatory off', off: true }
+            }
+        }
+    }
+    // Doctor-specific timings written on the rosters
+    const DOCTOR_DUTIES = {
+        '60029': { 'M': { name: 'Morning', segs: t('07:00', '15:00') }, 'E': { name: 'Evening', segs: t('15:00', '23:00') } },
+        '20868': { 'M': { name: 'Morning', segs: t('07:00', '15:00') }, 'E': { name: 'Evening', segs: t('15:00', '23:00') } },
+        '15842': { 'S': { name: 'Split', segs: t('09:00', '12:30', '17:00', '21:30') } },
+        '25169': { 'E1': { name: 'Evening', segs: t('15:00', '23:00') } }
+    }
+    const dutyTable = doc => {
+        const dept = Object.values(DEPARTMENTS).find(dep => dep.specialities.includes(doc.doctor_speciality_en))
+        return { ...BASE, ...(dept ? dept.duties : {}), ...(DOCTOR_DUTIES[doc.doc_id] || {}) }
+    }
+    // Returns { segs, long } for a shift code; handles combined codes like "M1/OC"
+    const getDuty = (doc, code) => {
+        if (!code) return { segs: [], long: '-' }
+        const table = dutyTable(doc)
+        const parts = table[code] ? [code] : code.split('/')
+        const segs = []
+        const longs = parts.map(p => {
+            const d = table[p]
+            if (!d) return `${p}: unknown timing`
+            if (!d.segs) return d.name
+            segs.push(...d.segs)
+            const range = d.segs.map(([a, b]) => `${a} to ${b}`).join(' ')
+            return d.segs.length > 1 ? `split ${range}` : range
+        })
+        return { segs, long: longs.join(' + ') }
+    }
+    // Non-shift day: empty cell (week-end) or only off codes (off, vacation, leave...)
+    const isNonShift = (doc, code) => {
+        if (!code) return true
+        const table = dutyTable(doc)
+        const parts = table[code] ? [code] : code.split('/')
+        return parts.every(p => table[p] && table[p].off)
+    }
+    const toMin = s => +s.slice(0, 2) * 60 + +s.slice(3)
+    // Segment as [start, end] minutes; overnight shifts end after 1440
+    const segRange = ([a, b]) => {
+        const s = toMin(a)
+        let e = toMin(b)
+        if (e <= s) e += 1440
+        return [s, e]
+    }
+
+    // ---- Current month ----
+    const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+    const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+    const getNow = () => {
+        const now = new Date()
+        return {
+            day: now.getDate(),
+            minutes: now.getHours() * 60 + now.getMinutes(),
+            key: `${MONTHS[now.getMonth()]}_${now.getFullYear()}_shifts`,
+            daysInMonth: new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(),
+            firstWeekday: new Date(now.getFullYear(), now.getMonth(), 1).getDay()
+        }
+    }
+    const isInDuty = (doc, shifts, n) => {
+        const today = getDuty(doc, shifts[n.day]).segs.map(segRange)
+        const yesterday = getDuty(doc, shifts[n.day - 1]).segs.map(segRange)
+        return today.some(([s, e]) => n.minutes >= s && n.minutes < e) ||
+            yesterday.some(([s, e]) => n.minutes + 1440 >= s && n.minutes + 1440 < e)
+    }
+    // First day (from today) whose shift is still running or yet to start
+    const upcomingDay = (doc, shifts, n) => {
+        for (let d = n.day; d <= n.daysInMonth; d++) {
+            const segs = getDuty(doc, shifts[d]).segs.map(segRange)
+            if (!segs.length) continue
+            if (d > n.day || segs.some(([, e]) => e > n.minutes)) return d
+        }
+        return null
+    }
+    // Next shift that hasn't started yet (this month only); null if none
+    const nextShift = (doc, shifts, n) => {
+        for (let d = n.day; d <= n.daysInMonth; d++) {
+            const code = shifts[d]
+            const segs = getDuty(doc, code).segs.map(segRange)
+            const starts = segs.map(([s]) => s).filter(s => d > n.day || s > n.minutes)
+            if (starts.length) {
+                const minutesLeft = (d - n.day) * 1440 + Math.min(...starts) - n.minutes
+                return { day: d, code, weekday: (n.firstWeekday + d - 1) % 7, minutesLeft }
+            }
+        }
+        return null
+    }
+    // e.g. 1d 7h 30m / 1 يوم 7 ساعة 30 دقيقة
+    const formatLeft = (m, ar) => {
+        const days = Math.floor(m / 1440), hours = Math.floor(m % 1440 / 60), mins = m % 60
+        const u = ar ? [' يوم', ' ساعة', ' دقيقة'] : ['d', 'h', 'm']
+        return [[days, u[0]], [hours, u[1]], [mins, u[2]]]
+            .filter(([v], i) => v > 0 || i === 2)
+            .map(([v, unit]) => v + unit).join(' ')
+    }
+    // Live countdown: HH:MM:SS under 24h, otherwise days left
+    const countdownText = (target, ar) => {
+        const secs = Math.max(0, Math.floor((target - Date.now()) / 1000))
+        if (secs >= 86400) {
+            const days = Math.floor(secs / 86400)
+            return ar ? `${days} ${days === 1 ? 'يوم' : 'أيام'}` : `${days} day${days === 1 ? '' : 's'}`
+        }
+        const pad = v => String(v).padStart(2, '0')
+        return `${pad(Math.floor(secs / 3600))}:${pad(Math.floor(secs % 3600 / 60))}:${pad(secs % 60)}`
+    }
+    const countdownSpan = (target, ar) =>
+        `<span class="countdown font-mono text-green-500" dir="ltr" data-target="${target}" data-ar="${ar ? 1 : ''}">${countdownText(target, ar)}</span>`
+    setInterval(() => {
+        let expired = false
+        document.querySelectorAll('.countdown').forEach(el => {
+            const target = +el.dataset.target
+            if (target <= Date.now()) expired = true
+            el.textContent = countdownText(target, !!el.dataset.ar)
+        })
+        if (expired) renderCards()
+    }, 1000)
+    const WEEKDAYS_AR =['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+    const showShift = el => {
+        el.closest('.card').querySelector('.shiftInfo').textContent = el.dataset.info
+    }
+    const renderCalendar = (doc, shifts, n) => {
+        const upcoming = upcomingDay(doc, shifts, n)
+        let cells = WEEKDAYS.map(w => `<div class="text-center text-xs text-gray-400">${w}</div>`).join('')
+        cells += '<div></div>'.repeat(n.firstWeekday)
+        for (let d = 1; d <= n.daysInMonth; d++) {
+            const code = shifts[d] || ''
+            const weekday = (n.firstWeekday + d - 1) % 7
+            const crossed = d < n.day || isNonShift(doc, code)
+            const info = `${WEEKDAYS[weekday]} ${d}: ${code || '-'} (${getDuty(doc, code).long})`
+            cells += `<div onclick="showShift(this)" data-info="${info}" class="border ${d === n.day ? 'border-gray-100' : 'border-gray-700'} ${d === upcoming ? 'bg-green-700' : ''} ${crossed ? 'line-through decoration-red-600 decoration-2 text-gray-500' : ''} text-center text-xs p-1 cursor-pointer">
+                <div>${d}</div><div class="font-bold">${code || '&nbsp;'}</div></div>`
+        }
+        return `<div class="grid grid-cols-7 gap-1 mt-2">${cells}</div>
+            <div class="shiftInfo text-sm mt-1 text-gray-300">Click a shift to see its timing</div>`
+    }
+    // Arabic version of the long duty text
+    const AR_WORDS = {
+        'Compensatory off': 'إجازة تعويضية', 'unknown timing': 'توقيت غير معروف',
+        'On call': 'مناوبة', 'Vacation': 'إجازة', 'Leave': 'إجازة', 'Off': 'راحة',
+        'CME': 'تعليم طبي مستمر', 'split': 'مقسم', ' to ': ' إلى '
+    }
+    const toArabicDuty = text => Object.entries(AR_WORDS)
+        .reduce((s, [en, ar]) => s.replaceAll(en, ar), text)
+    // Rank badge: consultant / specialist / registrar / ...
+    const TITLE_COLORS = {
+        'Consultant': 'border-amber-400 text-amber-300',
+        'Specialist': 'border-sky-400 text-sky-300',
+        'Senior Specialist': 'border-sky-400 text-sky-300',
+        'Senior Registrar': 'border-violet-400 text-violet-300',
+        'Registrar': 'border-violet-400 text-violet-300'
+    }
+    const titleBadge = (d, ar) => {
+        const text = ar ? d.doctor_title_ar : d.doctor_title_en
+        if (!text) return ''
+        const color = TITLE_COLORS[d.doctor_title_en] || 'border-gray-400 text-gray-300'
+        return `<span class="inline-block text-xs font-normal border rounded-full px-2 ${color}">${text}</span>`
+    }
+    // Rooms 100-149: ground floor, 150-299: first floor, 300+: second floor
+    const getFloor = room => {
+        if (!room) return null
+        return +room >= 300 ? 2 : +room >= 150 ? 1 : 0
+    }
+    const FLOORS_EN = ['Ground floor', 'First floor', 'Second floor']
+    const FLOORS_AR = ['الدور الأرضي', 'الدور الأول', 'الدور الثاني']
+    const renderCard = (d, n) => {
+                const shifts = d[n.key]
+                const floor = getFloor(d.room_id)
+                const todayCode = shifts ? shifts[n.day] : ''
+                const inDuty = shifts && isInDuty(d, shifts, n)
+                const next = shifts && nextShift(d, shifts, n)
+                const midnight = new Date(); midnight.setHours(0, 0, 0, 0)
+                const nextAt = next && midnight.getTime() + (n.minutes + next.minutesLeft) * 60000
+                return `
+                <div class="card border border-gray-500 p-2">
+                    <div class="grid grid-cols-1 gap-2">
+                        <div class="lang-en ${lang === 'en' ? '' : 'hidden'}">
+                            <div class="font-bold">${d.doctor_name_en}
+                                <span class="ml-2 text-sm font-normal ${inDuty ? 'text-green-500' : 'text-red-500'}">${inDuty ? 'In duty' : 'Out of duty'}</span>
+                            </div>
+                            <div>${titleBadge(d)}</div>
+                            <div>Speciality: ${d.doctor_speciality_en || '-'}</div>
+                            <div>Nationality: ${d.doctor_nationality_en || '-'}</div>
+                            <div>Room: ${d.room_id || '-'}</div>
+                            <div>Floor: ${floor === null ? '-' : FLOORS_EN[floor]}</div>
+                            <div>ID: ${d.doc_id || '-'}</div>
+                            <div>Today's duty: ${todayCode || '-'}</div>
+                            <div>${getDuty(d, todayCode).long}</div>
+                            <div class="${inDuty ? 'hidden' : ''}">Next shift in: ${next ? `${countdownSpan(nextAt)} (${WEEKDAYS[next.weekday]} ${next.day}, ${next.code})` : '-'}</div>
+                        </div>
+                        <div dir="rtl" class="lang-ar ${lang === 'ar' ? '' : 'hidden'}">
+                            <div class="font-bold">${d.doctor_name_ar || '-'}
+                                <span class="mr-2 text-sm font-normal ${inDuty ? 'text-green-500' : 'text-red-500'}">${inDuty ? 'في الدوام' : 'خارج الدوام'}</span>
+                            </div>
+                            <div>${titleBadge(d, true)}</div>
+                            <div>التخصص: ${d.doctor_specility_ar || '-'}</div>
+                            <div>الجنسية: ${d.doctor_nationality_ar || '-'}</div>
+                            <div>الغرفة: ${d.room_id || '-'}</div>
+                            <div>الدور: ${floor === null ? '-' : FLOORS_AR[floor]}</div>
+                            <div>الرقم الوظيفي: ${d.doc_id || '-'}</div>
+                            <div>دوام اليوم: <span dir="ltr">${todayCode || '-'}</span></div>
+                            <div>${toArabicDuty(getDuty(d, todayCode).long)}</div>
+                            <div class="${inDuty ? 'hidden' : ''}">الدوام القادم بعد: ${next ? `${countdownSpan(nextAt, true)} (${WEEKDAYS_AR[next.weekday]} ${next.day}، <span dir="ltr">${next.code}</span>)` : '-'}</div>
+                        </div>
+                    </div>
+                    ${shifts ? renderCalendar(d, shifts, n) : '<div class="text-red-500 mt-2">No shifts for this month</div>'}
+                </div>`
+    }
+    const renderCards = () => {
+        const n = getNow()
+        document.querySelector('#resultCount').textContent = `${filteredDoctors.length} doctor(s)`
+        document.querySelector('#doctorCards').innerHTML = filteredDoctors.map(d => renderCard(d, n)).join('')
+    }
+    setInterval(renderCards, 60000)
+    // Shift type of a duty, from its name
+    const SHIFT_TYPES = {
+        'Morning': 'morning', 'Clinic': 'morning', 'Long day': 'morning',
+        'Afternoon': 'afternoon', 'Mid': 'afternoon', 'Long afternoon': 'afternoon',
+        'Evening': 'evening',
+        'Night': 'night', 'Long night': 'night',
+        'Split': 'split'
+    }
+    // Shift types of the doctor's duty today ("M1/OC" -> ['morning'])
+    const todayShiftTypes = doctor => {
+        const n = getNow()
+        const code = (doctor[n.key] || {})[n.day]
+        if (!code) return []
+        const table = dutyTable(doctor)
+        const parts = table[code] ? [code] : code.split('/')
+        return parts.map(p => table[p] && SHIFT_TYPES[table[p].name]).filter(Boolean)
+    }
+    const setShift = e => {
+        filter.shift = e
+        syncChoice('#docShift', 'shift', e)
+        processFilter()
+    }
+    const processFilter = () => {
+        filteredDoctors = doctors.filter(doctor =>
+            Object.entries(filter).every(([key, value]) =>
+                value === '' ||
+                (key === 'shift' ? todayShiftTypes(doctor).includes(value) :
+                key === 'doctor_name_en' || key === 'doctor_title_en'
+                    ? (doctor[key] || '').toLowerCase().includes(value.toLowerCase())
+                    : doctor[key] === value)
+            )
+        )
+        renderCards()
+    }
+
+    let doctorNames = []
+    let specialities = []
+    const init = data => {
+    doctors = data
+    doctorNames = doctors.map(e => e["doctor_name_en"])
+    specialities = [...new Set(doctors.map(e => e["doctor_speciality_en"]))]
+    specialities.forEach(e => document.querySelector('#docSpeciality').innerHTML += `<option class="text-black">${e}</option>`)
+    // Speciality radio buttons; longer names span more grid columns
+    document.querySelector('#specialityRadios').innerHTML = specialities
+        .map(e => `
+            <label class="${e.length > 20 ? 'col-span-3' : e.length > 10 ? 'col-span-2' : ''}">
+                <input onclick="setSpeciality(this.value)" type="radio" name="speciality" value="${e}" class="peer sr-only">
+                <span class="block transition duration-300 active:bg-blue-600 hover:bg-blue-600/50 cursor-pointer rounded-lg border border-gray-300 px-2 py-2
+                            peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">
+                ${e}
+                </span>
+            </label>`)
+        .join('')
+    const rooms = [...new Set(doctors.map(e => e.room_id).filter(r => r !== ''))].sort((a, b) => a - b)
+    rooms.forEach(e => document.querySelector('#docRoom').innerHTML += `<option class="text-black">${e}</option>`)
+    const nationalities = [...new Set(doctors.map(e => e["doctor_nationality_en"]).filter(f => f !== ''))]
+    nationalities.forEach(e => document.querySelector('#docNationality').innerHTML += `<option class="text-black">${e}</option>`)
+    processFilter()
+    }
+    const getTextContent = e => document.getElementById(e).value
+    const setName = e => {
+        filter.doctor_name_en = e
+        processFilter()
+    }
+    // Keep the dropdown and the radio buttons showing the same choice
+    const syncChoice = (selectId, radioName, value) => {
+        document.querySelector(selectId).value = value
+        document.querySelectorAll(`input[name="${radioName}"]`).forEach(radio => {
+            radio.checked = radio.value === value
+        })
+    }
+    const setSpeciality = e => {
+        filter.doctor_speciality_en = e
+        syncChoice('#docSpeciality', 'speciality', e)
+        processFilter()
+    }
+    const setNationality = e => {
+        filter.doctor_nationality_en = e
+        syncChoice('#docNationality', 'nationality', e)
+        processFilter()
+    }
+    const clearSpeciality = () => setSpeciality('')
+    const selectName = e => {
+        document.querySelector('#docName').value = e
+        disableNamePopup()
+        setName(e)
+    }
+    
+    const setRoom = e => {
+        filter.room_id = e
+        syncChoice('#docRoom', 'room', e)
+        document.querySelector('#roomNumber').value = e
+        processFilter()
+    }
+    // "Specialist" also matches "Senior Specialist"
+    const setTitle = e => {
+        filter.doctor_title_en = e
+        document.querySelectorAll('input[name="title"]').forEach(r => r.checked = r.value === e)
+        processFilter()
+    }
+
+    // ---- AR / EN toggle ----
+    let lang = 'en'
+    const toggleLang = () => {
+        lang = lang === 'en' ? 'ar' : 'en'
+        document.querySelectorAll('.lang-en').forEach(el => el.classList.toggle('hidden', lang !== 'en'))
+        document.querySelectorAll('.lang-ar').forEach(el => el.classList.toggle('hidden', lang !== 'ar'))
+    }
+
+    // ---- Shift status modal ----
+    // During: working now. Incoming: a shift today that hasn't ended yet
+    // (includes the break between the two parts of a split duty). Past: today's shift is over.
+    const shiftStatus = (d, n) => {
+        const shifts = d[n.key]
+        if (!shifts) return 'none'
+        if (isInDuty(d, shifts, n)) return 'during'
+        const segs = getDuty(d, shifts[n.day]).segs.map(segRange)
+        if (!segs.length) return 'none'
+        return segs.some(([, e]) => e > n.minutes) ? 'incoming' : 'past'
+    }
+    const STATUS_ROWS = [
+        ['none', 'No shift today', 'border-gray-400 text-gray-300'],
+        ['incoming', 'Incoming shift', 'border-sky-400 text-sky-300'],
+        ['past', 'Past shift', 'border-red-500 text-red-400'],
+        ['during', 'During shift', 'border-green-500 text-green-400']
+    ]
+    const renderStatusModal = () => {
+        const n = getNow()
+        const groups = { none: [], incoming: [], past: [], during: [] }
+        filteredDoctors.forEach(d => groups[shiftStatus(d, n)].push(d))
+        document.querySelector('#statusTime').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        document.querySelector('#statusRows').innerHTML = STATUS_ROWS.map(([key, label, color]) => `
+            <div class="border border-gray-600 rounded-lg p-2">
+                <div class="font-bold mb-1 ${color.split(' ')[1]}">${label} (${groups[key].length})</div>
+                <div class="flex flex-wrap gap-1">
+                    ${groups[key].map(d => `<span onclick="closeStatusModal(); selectName(this.dataset.name)" data-name="${d.doctor_name_en}" class="text-sm border rounded-full px-2 cursor-pointer hover:bg-gray-700 ${color}">${lang === 'ar' && d.doctor_name_ar ? d.doctor_name_ar : d.doctor_name_en}</span>`).join('') || '<span class="text-sm text-gray-500">-</span>'}
+                </div>
+            </div>`).join('')
+    }
+    const openStatusModal = () => {
+        renderStatusModal()
+        const m = document.querySelector('#statusModal')
+        m.classList.remove('hidden'); m.classList.add('flex')
+    }
+    const closeStatusModal = () => {
+        const m = document.querySelector('#statusModal')
+        m.classList.add('hidden'); m.classList.remove('flex')
+    }
+    setInterval(() => { if (!document.querySelector('#statusModal').classList.contains('hidden')) renderStatusModal() }, 30000)
+
+    // ---- Ask me (random questions) ----
+    // Everyday words for each speciality, used in "Where's the ___ doctor?"
+    const SPECIALITY_WORDS = {
+        'Ophthalmology': 'eye', 'Cardiology': 'heart', 'Nephrology': 'kidney', 'Pulmonology': 'chest',
+        'Gastroenterology': 'stomach', 'Dermatology': 'skin', 'Neurology': 'nerves', 'Dentistry': 'teeth',
+        'Orthodontics': 'braces', 'Urology': 'urinary', 'ENT': 'ear, nose and throat', 'Orthopedics': 'bone',
+        'Orthopedic Surgery': 'bone', 'Obstetrics & Gynecology': "women's", 'Pediatrics': "children's",
+        'Internal Medicine': 'internal medicine', 'General Practice': 'general', 'General Surgery': 'surgery',
+        'Surgery': 'surgery', 'General & Laparoscopic Surgery': 'laparoscopic surgery',
+        'Emergency Medicine': 'emergency', 'Radiology': 'x-ray', 'Radiology (Ultrasound)': 'ultrasound',
+        'Diagnostic Radiology': 'x-ray'
+    }
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)]
+    const arName = d => d.doctor_name_ar || d.doctor_name_en
+    const QUESTIONS = [
+        // Where's doctor X?
+        () => {
+            const d = pick(doctors.filter(x => x.room_id))
+            return { en: `Where's ${d.doctor_name_en}?`, ar: `أين ${arName(d)}؟`, doctors: [d] }
+        },
+        // Where's the ___ doctor?
+        () => {
+            const spec = pick(specialities.filter(s => doctors.some(x => x.room_id && x.doctor_speciality_en === s)))
+            const list = doctors.filter(x => x.room_id && x.doctor_speciality_en === spec)
+            const word = SPECIALITY_WORDS[spec] || spec
+            return { en: `Where's the ${word} doctor?`, ar: `أين طبيب ${list[0].doctor_specility_ar || spec}؟`, doctors: list }
+        },
+        // When does doctor X come?
+        () => {
+            const d = pick(doctors.filter(x => x[getNow().key]))
+            return { en: `When does ${d.doctor_name_en} come?`, ar: `متى يأتي ${arName(d)}؟`, doctors: [d] }
+        },
+        // Is doctor X available?
+        () => {
+            const d = pick(doctors.filter(x => x[getNow().key]))
+            return { en: `Is ${d.doctor_name_en} available?`, ar: `هل ${arName(d)} متاح؟`, doctors: [d] }
+        }
+    ]
+    let currentQuestion = null
+    const newQuestion = () => {
+        currentQuestion = pick(QUESTIONS)()
+        document.querySelector('#askQuestion').innerHTML = `
+            <span class="lang-en ${lang === 'en' ? '' : 'hidden'}">${currentQuestion.en}</span>
+            <span dir="rtl" class="lang-ar ${lang === 'ar' ? '' : 'hidden'}">${currentQuestion.ar}</span>`
+        document.querySelector('#askResult').innerHTML = ''
+        const input = document.querySelector('#askAnswer')
+        input.value = ''
+        input.focus()
+    }
+    // Enter shows everything about the doctor(s) in question; Enter again moves on
+    const showAnswer = () => {
+        const n = getNow()
+        const answer = document.querySelector('#askAnswer').value.trim()
+        document.querySelector('#askResult').innerHTML = `
+            <div class="text-gray-400 mb-2">Your answer: <span class="text-gray-100">${answer || '-'}</span></div>
+            <div class="grid grid-cols-1 gap-2">${currentQuestion.doctors.map(d => renderCard(d, n)).join('')}</div>`
+    }
+    document.querySelector('#askAnswer').addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return
+        if (document.querySelector('#askResult').innerHTML) newQuestion()
+        else showAnswer()
+    })
+    const openAskModal = () => {
+        const m = document.querySelector('#askModal')
+        m.classList.remove('hidden'); m.classList.add('flex')
+        newQuestion()
+    }
+    const closeAskModal = () => {
+        const m = document.querySelector('#askModal')
+        m.classList.add('hidden'); m.classList.remove('flex')
+    }
+
+    const clearNationality = () => setNationality('')
+
+    const displayNames = e => {
+        const temp = document.querySelector('#doctorNames')
+        if (e === '') {
+            temp.innerHTML = ''
+            temp.classList.add('hidden')
+            return
+        }
+        temp.classList.remove('hidden')
+        temp.innerHTML = doctorNames
+            .filter(name => name.toLowerCase().includes(e.toLowerCase()))
+            .map(name => `<li onclick="selectName(this.textContent)" class="hover:bg-slate-200 hover:text-black cursor-pointer">${name}</li>`)
+            .join('')
+    }
+    document.querySelector("#docName").addEventListener('input', () => {
+        displayNames(getTextContent('docName'))
+        setName(getTextContent('docName'))
+    })
+    // Load staff data. Browsers block fetch() on pages opened straight from disk (file://),
+    // so in that case offer a picker to open doctors.json by hand.
+    fetch('doctors.json')
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.json() })
+        .then(init)
+        .catch(() => {
+            const box = document.querySelector('#loadData')
+            box.classList.remove('hidden'); box.classList.add('flex')
+        })
+    document.querySelector('#loadFile').addEventListener('change', e => {
+        const file = e.target.files[0]
+        if (!file) return
+        file.text().then(text => {
+            try { init(JSON.parse(text)) } catch { alert('That file is not valid JSON.'); return }
+            const box = document.querySelector('#loadData')
+            box.classList.add('hidden'); box.classList.remove('flex')
+        })
+    })
+</script>
+    </body>
+</html>
