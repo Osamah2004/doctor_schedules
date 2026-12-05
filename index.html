@@ -55,6 +55,7 @@
                 <div class="border border-gray-500 p-2 flex items-center">
                     <span id="resultCount"></span>
                     <button class="ml-auto px-2 rounded border border-blue-500 hover:bg-blue-600/50 cursor-pointer transition" onclick="openStatusModal()">Shift status</button>
+                    <button class="ml-1 px-2 rounded border border-gray-400 hover:bg-blue-600/50 cursor-pointer transition" onclick="openLoadModal(true)">Load data</button>
                 </div>
             </div>
             <div id="doctorCards" class="grid grid-cols-1 mt-4 p-2 w-full max-w-xl">
@@ -174,8 +175,13 @@
         <div id="loadData" class="hidden fixed inset-0 z-50 bg-black/60 items-center justify-center p-4">
             <div class="bg-gray-900 border border-gray-500 rounded-xl w-full max-w-md p-4">
                 <h2 class="text-lg font-bold mb-2">Load staff data</h2>
-                <p class="text-sm text-gray-300 mb-3">Couldn't read doctors.json automatically. Choose the file to load it.</p>
+                <p id="loadMsg" class="text-sm text-gray-300 mb-3"></p>
                 <input id="loadFile" type="file" accept=".json,application/json" class="w-full text-sm">
+                <p id="savedInfo" class="text-xs text-gray-400 mt-3"></p>
+                <div class="flex gap-2 mt-3">
+                    <button id="clearSaved" onclick="clearSavedData()" class="px-2 py-1 rounded border border-red-600 hover:bg-red-600/50 cursor-pointer transition text-sm">Clear saved data</button>
+                    <button id="closeLoad" onclick="closeLoadModal()" class="ml-auto px-2 py-1 rounded border border-gray-300 hover:bg-blue-600/50 cursor-pointer transition text-sm">Close</button>
+                </div>
             </div>
         </div>
         <div id="askModal" onclick="if (event.target === this) closeAskModal()" class="hidden fixed inset-0 z-50 bg-black/60 items-center justify-center p-4">
@@ -217,7 +223,7 @@
         temp.innerHTML = ''
         temp.classList.add('hidden')
     }
-    // Clears every input and resets the whole filter.
+    // Clears every input and resets the whole filter
     const clearInput = () => {
         document.querySelector('#docName').value = ''
         disableNamePopup()
@@ -574,7 +580,10 @@
     let doctorNames = []
     let specialities = []
     const init = data => {
+    if (!Array.isArray(data)) throw new Error('Expected a list of staff')
     doctors = data
+    ;['#docSpeciality', '#docRoom', '#docNationality'].forEach(sel =>
+        document.querySelectorAll(`${sel} option:not(:first-child)`).forEach(o => o.remove()))
     doctorNames = doctors.map(e => e["doctor_name_en"])
     specialities = [...new Set(doctors.map(e => e["doctor_speciality_en"]))]
     specialities.forEach(e => document.querySelector('#docSpeciality').innerHTML += `<option class="text-black">${e}</option>`)
@@ -777,22 +786,61 @@
         displayNames(getTextContent('docName'))
         setName(getTextContent('docName'))
     })
-    // Load staff data. Browsers block fetch() on pages opened straight from disk (file://),
-    // so in that case offer a picker to open doctors.json by hand.
+    // Load staff data.
+    // 1. doctors.json next to the page (works when the page is served from a web server).
+    // 2. Otherwise the copy saved in this browser from the last upload (localStorage).
+    // 3. Otherwise ask for the file; the uploaded file is saved for next time.
+    const STORE_KEY = 'doctorsData'
+    const STORE_TIME_KEY = 'doctorsDataSavedAt'
+    const readSaved = () => {
+        try {
+            const text = localStorage.getItem(STORE_KEY)
+            return text ? { data: JSON.parse(text), savedAt: localStorage.getItem(STORE_TIME_KEY) } : null
+        } catch { return null }
+    }
+    const loadBox = () => document.querySelector('#loadData')
+    const openLoadModal = (byUser = false) => {
+        const saved = readSaved()
+        document.querySelector('#loadMsg').textContent = byUser
+            ? 'Choose a doctors.json file. It replaces the current staff list and is saved in this browser.'
+            : "Couldn't read doctors.json automatically. Choose the file to load it; it will be remembered in this browser."
+        document.querySelector('#savedInfo').textContent = saved
+            ? `Saved in this browser: ${saved.data.length} staff${saved.savedAt ? ', uploaded ' + new Date(saved.savedAt).toLocaleString() : ''}.`
+            : 'Nothing saved in this browser yet.'
+        document.querySelector('#clearSaved').classList.toggle('hidden', !saved)
+        document.querySelector('#closeLoad').classList.toggle('hidden', doctors.length === 0)
+        document.querySelector('#loadFile').value = ''
+        loadBox().classList.remove('hidden'); loadBox().classList.add('flex')
+    }
+    const closeLoadModal = () => { loadBox().classList.add('hidden'); loadBox().classList.remove('flex') }
+    const clearSavedData = () => {
+        if (!confirm('Remove the staff data saved in this browser?')) return
+        try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_TIME_KEY) } catch {}
+        openLoadModal(true)
+    }
     fetch('doctors.json')
         .then(r => { if (!r.ok) throw new Error(r.status); return r.json() })
         .then(init)
         .catch(() => {
-            const box = document.querySelector('#loadData')
-            box.classList.remove('hidden'); box.classList.add('flex')
+            const saved = readSaved()
+            if (saved) {
+                try { init(saved.data); return } catch {}
+            }
+            openLoadModal()
         })
     document.querySelector('#loadFile').addEventListener('change', e => {
         const file = e.target.files[0]
         if (!file) return
         file.text().then(text => {
-            try { init(JSON.parse(text)) } catch { alert('That file is not valid JSON.'); return }
-            const box = document.querySelector('#loadData')
-            box.classList.add('hidden'); box.classList.remove('flex')
+            let data
+            try { data = JSON.parse(text); init(data) } catch { alert('That file is not a valid staff JSON file.'); return }
+            try {
+                localStorage.setItem(STORE_KEY, JSON.stringify(data))
+                localStorage.setItem(STORE_TIME_KEY, new Date().toISOString())
+            } catch {
+                alert('Loaded, but this browser would not save it, so you will need to choose the file again next time.')
+            }
+            closeLoadModal()
         })
     })
 </script>
