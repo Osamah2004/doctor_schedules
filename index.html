@@ -206,6 +206,20 @@
                 <div id="statusRows" class="grid grid-cols-1 gap-3"></div>
             </div>
         </div>
+        <div id="fixShift" class="hidden fixed inset-0 z-50 bg-black/60 items-center justify-center">
+            <div class="fixed -translate-x-1/2 -translate-y-1/2 w-50 top-1/2 left-1/2">
+                <header id="fixShiftHeader" class="bg-blue-500 pl-2">Fix shift</header>
+                <div class="grid grid-cols-3 gap-4 bg-gray-900 p-2 max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <button class="fix-shift py-1 px-2 border hover:bg-gray-800 cursor-pointer rounded-xl">M</button>
+                    <button class="fix-shift py-1 px-2 border hover:bg-gray-800 cursor-pointer rounded-xl">E</button>
+                    <button class="fix-shift py-1 px-2 border hover:bg-gray-800 cursor-pointer rounded-xl">SD</button>
+                    <button class="fix-shift py-1 px-2 border hover:bg-gray-800 cursor-pointer rounded-xl">N</button>
+                    <button class="fix-shift py-1 px-2 border hover:bg-gray-800 cursor-pointer rounded-xl">E2</button>
+                    <button class="fix-shift py-1 px-2 border hover:bg-gray-800 cursor-pointer rounded-xl">OFF</button>
+                    <button class="fix-shift py-1 px-2 border hover:bg-gray-800 cursor-pointer rounded-xl">V</button>
+                </div>
+            </div>
+        </div>
 <script>
     // Staff data lives in doctors.json (same folder as this page)
     let doctors = []
@@ -446,7 +460,37 @@
         if (expired) renderCards()
     }, 1000)
     const WEEKDAYS_AR =['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
-    const showShift = el => {
+    const showShift = (e,el,doc,cell) => {
+        console.log(doc)
+        if (e.shiftKey) {
+            document.getElementById(cell).classList.add('bg-yellow-500')
+            document.getElementById(cell).classList.add('hover:bg-yellow-700')
+            // console.log(e.shiftKey)
+            let pickedCells = []
+            document.querySelectorAll('.bg-yellow-500 > div:first-child').forEach(e => pickedCells.push(parseInt(e.textContent)))
+            console.log(pickedCells)
+            if (pickedCells.length === 2) {
+                console.log(pickedCells[0])
+                console.log(pickedCells[1])
+                for (let i = pickedCells[0] + 1; i < pickedCells[1]; i++) {
+                    document.getElementById(`doctor-${doc}-${i}`).classList.add('bg-yellow-500')
+                    document.getElementById(`doctor-${doc}-${i}`).classList.add('hover:bg-yellow-700')
+                }
+                document.getElementById('fixShift').classList.toggle('hidden')
+                document.querySelectorAll('.fix-shift').forEach(e => e.addEventListener('click', () => {
+                    let temp = JSON.parse(localStorage.getItem('doctorsData'))
+                    let temp2 = JSON.parse(localStorage.getItem('doctorsData'))
+                    temp = temp.find(f => f.obj_id === doc)
+                    for (let i = pickedCells[0]; i < pickedCells[1] + 1; i++) {
+                        temp.dec_2026_shifts[i] = e.textContent
+                    }
+                    temp2[doc-1] = temp
+                    localStorage.setItem('doctorsData',JSON.stringify(temp2))
+                    location.reload()
+                }))
+            }
+        }
+        
         el.closest('.card').querySelector('.shiftInfo').textContent = el.dataset.info
     }
     const renderCalendar = (doc, shifts, n) => {
@@ -458,7 +502,7 @@
             const weekday = (n.firstWeekday + d - 1) % 7
             const crossed = d < n.day || isNonShift(doc, code)
             const info = `${WEEKDAYS[weekday]} ${d}: ${code || '-'} (${getDuty(doc, code).long})`
-            cells += `<div onclick="showShift(this)" data-info="${info}" class="border ${d === n.day ? 'border-gray-100' : 'border-gray-700'} ${d === upcoming ? 'bg-green-700' : ''} ${crossed ? 'line-through decoration-red-600 decoration-2 text-gray-500' : ''} text-center text-xs p-1 cursor-pointer">
+            cells += `<div id="doctor-${doc.obj_id}-${d}" onclick="showShift(event,this,${doc.obj_id},'doctor-${doc.obj_id}-${d}')" data-info="${info}" class="border ${d === n.day ? 'border-gray-100' : 'border-gray-700'} ${d === upcoming ? 'bg-green-700 hover:bg-green-900' : 'hover:bg-gray-900'} ${crossed ? 'line-through decoration-red-600 decoration-2 text-gray-500' : ''} text-center text-xs p-1 cursor-pointer">
                 <div>${d}</div><div class="font-bold">${code || '&nbsp;'}</div></div>`
         }
         return `<div class="grid grid-cols-7 gap-1 mt-2">${cells}</div>
